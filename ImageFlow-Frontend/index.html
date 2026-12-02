@@ -1,0 +1,257 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ImageFlow - Smart Image Processing</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="logo">
+            ImageFlow<span>.</span>
+        </div>
+
+        <div class="nav-links">
+            <a href="#home">Home</a>
+            <a href="#upload">Upload</a>
+            <a href="#about">About</a>
+        </div>
+
+        <div class="server-status">
+            <span class="status-dot"></span>
+            Serverless Platform
+        </div>
+    </nav>
+
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+
+        <div class="hero-content">
+
+            <div class="hero-tag">
+                AWS SERVERLESS IMAGE PROCESSING
+            </div>
+
+            <h1>
+                Transform Your Images
+                <span>Effortlessly.</span>
+            </h1>
+
+            <p>
+                Upload your images and let our intelligent
+                serverless pipeline resize, optimize and
+                watermark them automatically.
+            </p>
+
+            <a href="#upload" class="hero-button">
+                Start Processing
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- Upload Section -->
+    <main class="main-container" id="upload">
+
+        <section class="upload-section">
+
+            <div class="section-heading">
+                <h2>Image Processing Studio</h2>
+
+                <p>
+                    Upload an image and let ImageFlow handle
+                    the rest.
+                </p>
+            </div>
+
+
+            <div class="upload-card">
+
+                <label for="imageInput" class="upload-area" id="uploadArea">
+
+                    <div class="upload-icon">
+                        ↑
+                    </div>
+
+                    <h3>Drag & Drop Your Image</h3>
+
+                    <p>
+                        or click here to browse your files
+                    </p>
+
+                    <span class="file-types">
+                        JPG · PNG · WEBP
+                    </span>
+
+                    <input
+                        type="file"
+                        id="imageInput"
+                        accept="image/jpeg,image/png,image/webp"
+                        hidden
+                    >
+
+                </label>
+
+
+                <div id="filePreview" class="file-preview hidden">
+
+                    <img id="previewImage" alt="Selected image preview">
+
+                    <div class="file-details">
+                        <h4 id="fileName">Image name</h4>
+                        <p id="fileSize">0 MB</p>
+                    </div>
+
+                    <button id="removeFile" class="remove-button">
+                        Remove
+                    </button>
+
+                </div>
+
+
+                <button id="uploadBtn" class="upload-button" disabled>
+                    Upload & Process Image
+                </button>
+
+
+                <div id="progressSection" class="progress-section hidden">
+
+                    <div class="progress-info">
+                        <span id="progressText">Preparing image...</span>
+                        <span id="progressPercent">0%</span>
+                    </div>
+
+                    <div class="progress-track">
+                        <div id="progressBar" class="progress-bar"></div>
+                    </div>
+
+                </div>
+
+
+                <div id="statusMessage" class="status-message hidden"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Results Section -->
+        <section id="resultsSection" class="results-section hidden">
+
+            <div class="section-heading">
+                <h2>Your Processed Images</h2>
+
+                <p>
+                    Your images have been successfully processed.
+                </p>
+            </div>
+
+
+            <div class="results-grid">
+
+                <div class="result-card">
+
+                    <div class="result-header">
+                        <h3>Thumbnail</h3>
+                        <span class="result-badge">Optimized</span>
+                    </div>
+
+                    <img
+                        id="thumbnailImage"
+                        class="result-image"
+                        alt="Processed thumbnail"
+                    >
+
+                    <a
+                        id="thumbnailLink"
+                        class="download-button"
+                        target="_blank"
+                        rel="noopener"
+                    >
+                        View Thumbnail
+                    </a>
+
+                </div>
+
+
+                <div class="result-card">
+
+                    <div class="result-header">
+                        <h3>Watermarked Image</h3>
+                        <span class="result-badge">Protected</span>
+                    </div>
+
+                    <img
+                        id="watermarkedImage"
+                        class="result-image"
+                        alt="Watermarked image"
+                    >
+
+                    <a
+                        id="watermarkedLink"
+                        class="download-button"
+                        target="_blank"
+                        rel="noopener"
+                    >
+                        View Watermarked Image
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- About Section -->
+    <section class="about-section" id="about">
+
+        <div class="about-content">
+
+            <h2>Powered by AWS Serverless</h2>
+
+            <p>
+                ImageFlow uses Amazon S3, AWS Lambda, SQS,
+                Step Functions and CloudFront to deliver
+                scalable and automated image processing.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- Footer -->
+    <footer class="footer">
+
+        <div class="logo">
+            ImageFlow<span>.</span>
+        </div>
+
+        <p>
+            Built with AWS Serverless Architecture
+        </p>
+
+        <p class="copyright">
+            © 2026 ImageFlow. All rights reserved.
+        </p>
+
+    </footer>
+
+
+    <script src="script.js"></script>
+
+</body>
+</html>

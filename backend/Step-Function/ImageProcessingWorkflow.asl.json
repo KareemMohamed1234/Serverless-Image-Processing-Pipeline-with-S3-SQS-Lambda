@@ -1,0 +1,95 @@
+{
+  "Comment": "ImageFlow - validate, process image, save metadata, and mark failures",
+  "StartAt": "ProcessImage",
+  "States": {
+    "ProcessImage": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "ProcessImage",
+        "Payload.$": "$"
+      },
+      "ResultSelector": {
+        "fileName.$": "$.Payload.fileName",
+        "originalKey.$": "$.Payload.originalKey",
+        "thumbnailKey.$": "$.Payload.thumbnailKey",
+        "watermarkedKey.$": "$.Payload.watermarkedKey",
+        "width.$": "$.Payload.width",
+        "height.$": "$.Payload.height",
+        "status.$": "$.Payload.status"
+      },
+      "ResultPath": "$.processingResult",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarkImageFailed"
+        }
+      ],
+      "Next": "SaveImageMetadata"
+    },
+    "SaveImageMetadata": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "SaveImageMetadata",
+        "Payload": {
+          "imageId.$": "$.imageId",
+          "processingResult.$": "$.processingResult"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.AWSLambdaException",
+            "Lambda.SdkClientException",
+            "Lambda.TooManyRequestsException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarkImageFailed"
+        }
+      ],
+      "End": true
+    },
+    "MarkImageFailed": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "MarkImageFailed",
+        "Payload": {
+          "imageId.$": "$.imageId",
+          "error.$": "$.error"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "End": true
+    }
+  }
+}
