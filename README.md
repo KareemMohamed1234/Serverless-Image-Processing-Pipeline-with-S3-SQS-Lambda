@@ -52,21 +52,21 @@ Browser -- GET /images?objectKey=... --> API Gateway --> GetImageStatus Lambda
 
 ### AWS resources and names used in this guide
 
-| Resource | Name / value |
-|---|---|
-| Region | `eu-west-1` (Europe/Ireland) |
-| S3 bucket | `image-pipeline-source-unique123` (must be globally unique) |
-| S3 prefixes | `uploads/`, `thumbnails/`, `watermarked/`, `assets/` |
-| Watermark object | `assets/kimo-watermark-logo.png` |
-| SQS main queue | `image-processing-queue` |
-| SQS dead-letter queue | `image-processing-dlq` |
-| DynamoDB table | `ImageMetadata` |
-| DynamoDB partition key | `imageId` (String) |
-| Step Functions state machine | `ImageProcessingWorkflow` |
-| SNS topic (optional) | `ImageProcessingNotifications` |
-| API Gateway HTTP API | `ImageFlowAPI` |
-| API routes | `POST /upload-url`, `GET /images` |
-| Lambda functions | `GenerateUploadURL`, `GetImageStatus`, `StartImageProcessing`, `ProcessImage`, `SaveImageMetadata`, `MarkImageFailed` |
+| Resource                     | Name / value                                                                                                          |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Region                       | `eu-west-1` (Europe/Ireland)                                                                                          |
+| S3 bucket                    | `image-pipeline-source-unique123` (must be globally unique)                                                           |
+| S3 prefixes                  | `uploads/`, `thumbnails/`, `watermarked/`, `assets/`                                                                  |
+| Watermark object             | `assets/kimo-watermark-logo.png`                                                                                      |
+| SQS main queue               | `image-processing-queue`                                                                                              |
+| SQS dead-letter queue        | `image-processing-dlq`                                                                                                |
+| DynamoDB table               | `ImageMetadata`                                                                                                       |
+| DynamoDB partition key       | `imageId` (String)                                                                                                    |
+| Step Functions state machine | `ImageProcessingWorkflow`                                                                                             |
+| SNS topic (optional)         | `ImageProcessingNotifications`                                                                                        |
+| API Gateway HTTP API         | `ImageFlowAPI`                                                                                                        |
+| API routes                   | `POST /upload-url`, `GET /images`                                                                                     |
+| Lambda functions             | `GenerateUploadURL`, `GetImageStatus`, `StartImageProcessing`, `ProcessImage`, `SaveImageMetadata`, `MarkImageFailed` |
 
 **Important:** S3 bucket names are globally unique. If the example bucket name is unavailable, choose another name and update every matching bucket name in Lambda environment variables, IAM policies, CORS configuration, and test events.
 
@@ -1465,20 +1465,20 @@ Perform these checks in order:
 
 ## 14. Troubleshooting
 
-| Symptom | Likely cause | What to check |
-|---|---|---|
-| S3 cannot send to SQS | Queue resource policy missing/wrong | Queue ARN, bucket ARN, account ID, `sqs:SendMessage` |
-| SQS messages are not consumed | Event source mapping disabled or role lacks SQS permissions | `StartImageProcessing` trigger and `AWSLambdaSQSQueueExecutionRole` |
-| Step Functions does not start | Wrong environment variable or IAM permission | `STATE_MACHINE_ARN`, `states:StartExecution`, state machine ARN |
-| `ProcessImage` cannot read original | Missing S3 read permission or wrong key | `s3:GetObject` on `uploads/*` |
-| `ProcessImage` cannot read logo | Missing permission or incorrect logo key | `s3:GetObject` on `assets/kimo-watermark-logo.png`; check object key spelling |
-| `ProcessImage` reports `No module named PIL` | Pillow layer missing or incompatible | Layer version, Python runtime, architecture, ZIP folder layout |
-| `ProcessImage` cannot write output | Missing S3 write permission | `s3:PutObject` on `thumbnails/*` and `watermarked/*` |
-| `Decimal is not JSON serializable` | DynamoDB Decimal not converted | Use the supplied `GetImageStatus` code with `decimal_default` |
-| `ConditionalCheckFailedException` in MarkImageFailed | No metadata item exists for the supplied `imageId` | The code intentionally updates only an existing item |
-| Browser CORS error | Frontend origin/method/header missing | S3 CORS and API Gateway CORS; include the exact CloudFront origin |
-| API returns 404 | Wrong route, stage, or base URL | Confirm `$default` stage and exact route paths |
-| Frontend still shows old code | CloudFront cached objects | Upload updated files and invalidate `/*` |
+| Symptom                                              | Likely cause                                                | What to check                                                                 |
+| ---------------------------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| S3 cannot send to SQS                                | Queue resource policy missing/wrong                         | Queue ARN, bucket ARN, account ID, `sqs:SendMessage`                          |
+| SQS messages are not consumed                        | Event source mapping disabled or role lacks SQS permissions | `StartImageProcessing` trigger and `AWSLambdaSQSQueueExecutionRole`           |
+| Step Functions does not start                        | Wrong environment variable or IAM permission                | `STATE_MACHINE_ARN`, `states:StartExecution`, state machine ARN               |
+| `ProcessImage` cannot read original                  | Missing S3 read permission or wrong key                     | `s3:GetObject` on `uploads/*`                                                 |
+| `ProcessImage` cannot read logo                      | Missing permission or incorrect logo key                    | `s3:GetObject` on `assets/kimo-watermark-logo.png`; check object key spelling |
+| `ProcessImage` reports `No module named PIL`         | Pillow layer missing or incompatible                        | Layer version, Python runtime, architecture, ZIP folder layout                |
+| `ProcessImage` cannot write output                   | Missing S3 write permission                                 | `s3:PutObject` on `thumbnails/*` and `watermarked/*`                          |
+| `Decimal is not JSON serializable`                   | DynamoDB Decimal not converted                              | Use the supplied `GetImageStatus` code with `decimal_default`                 |
+| `ConditionalCheckFailedException` in MarkImageFailed | No metadata item exists for the supplied `imageId`          | The code intentionally updates only an existing item                          |
+| Browser CORS error                                   | Frontend origin/method/header missing                       | S3 CORS and API Gateway CORS; include the exact CloudFront origin             |
+| API returns 404                                      | Wrong route, stage, or base URL                             | Confirm `$default` stage and exact route paths                                |
+| Frontend still shows old code                        | CloudFront cached objects                                   | Upload updated files and invalidate `/*`                                      |
 
 Use **CloudWatch → Log groups → `/aws/lambda/<FunctionName>`** to inspect each Lambda's logs. Use the Step Functions execution visual graph to identify which state failed.
 
@@ -1514,46 +1514,6 @@ ImageFlow/
 ```
 
 The IAM permissions are documented inside each Lambda's setup section above, rather than collected into a separate permissions-only chapter.
-
----
-
-## 16. Push the project to GitHub
-
-1. Create a new repository on GitHub, for example `ImageFlow-Serverless-Image-Processing`.
-2. Choose Public or Private according to your preference.
-3. Do not initialize a second README if you are uploading this repository's README.
-4. Open a terminal in the extracted `ImageFlow` folder.
-5. Run:
-
-```bash
-git init
-git add .
-git commit -m "Initial commit: ImageFlow serverless image processing pipeline"
-git branch -M main
-git remote add origin https://github.com/YOUR_GITHUB_USERNAME/ImageFlow-Serverless-Image-Processing.git
-git push -u origin main
-```
-
-Replace `YOUR_GITHUB_USERNAME` with your GitHub username.
-
-### Recommended `.gitignore`
-
-Create a `.gitignore` file in the repository root:
-
-```gitignore
-__pycache__/
-*.py[cod]
-.env
-.venv/
-venv/
-.aws-sam/
-.DS_Store
-Thumbs.db
-```
-
-Never commit AWS access keys, secret keys, presigned URLs, private customer images, or account-specific credentials. Review the repository before making it public.
-
----
 
 ## 17. Final deployment checklist
 
