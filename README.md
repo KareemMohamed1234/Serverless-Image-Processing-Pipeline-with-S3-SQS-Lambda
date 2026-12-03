@@ -50,6 +50,14 @@ Browser -- PUT image using presigned URL --> S3 bucket: uploads/
 Browser -- GET /images?objectKey=... --> API Gateway --> GetImageStatus Lambda
 ```
 
+### Project preview
+
+![ImageFlow landing page](images/frontend-home.jpg)
+
+![Uploading an image and processing it](images/frontend-upload.jpg)
+
+![Processed thumbnail and watermarked image](images/frontend-results.jpg)
+
 ### AWS resources and names used in this guide
 
 | Resource                     | Name / value                                                                                                          |
@@ -103,6 +111,9 @@ Find your AWS Account ID from the account menu in the AWS Console. In the IAM po
 
 The `ProcessImage` Lambda reads this exact key. If you use another filename or folder, update `LOGO_KEY` in that Lambda before deployment.
 
+![S3 source bucket with the uploads, thumbnails, watermarked and assets folders](images/s3-source-bucket.jpg)
+
+
 ### 3.1 Configure S3 CORS
 
 1. Open the bucket.
@@ -144,6 +155,9 @@ CORS controls which browser origins may make cross-origin requests; it does not 
 
 The Lambda functions use the environment variable `TABLE_NAME=ImageMetadata`.
 
+![DynamoDB ImageMetadata table](images/dynamodb-table.jpg)
+
+
 ---
 
 ## 5. Create the SQS queues
@@ -159,6 +173,9 @@ Create the dead-letter queue before the main queue.
 5. Select **Create queue**.
 6. Open the queue and copy its ARN for reference.
 
+![SQS dead-letter queue: image-processing-dlq](images/sqs-dlq.jpg)
+
+
 ### 5.2 Create the main queue
 
 1. Select **Create queue** again.
@@ -169,6 +186,9 @@ Create the dead-letter queue before the main queue.
 6. Set **Maximum receives** to `3`.
 7. Create the queue.
 8. Copy the main queue URL and ARN.
+
+![SQS main queue: image-processing-queue](images/sqs-main-queue.jpg)
+
 
 ### 5.3 Allow the S3 bucket to send messages to the main queue
 
@@ -223,6 +243,9 @@ The `uploads/` prefix is essential. The processing Lambda writes new objects to 
 **Follow the creation, IAM, configuration, and code steps separately for every function below.** Each function gets its own execution role and only the permissions it needs. Do not create one shared role with every permission.
 
 For every function, the AWS Console path begins at **Lambda → Functions → Create function → Author from scratch**. The specific settings and role policy are listed inside that function's own section so that you do not need to jump to a separate permissions chapter.
+
+![The six Lambda functions of the pipeline](images/lambda-functions-list.jpg)
+
 
 ### 7.1 Lambda: `GenerateUploadURL`
 
@@ -382,6 +405,8 @@ def lambda_handler(event, context):
 4. Save and select **Test**.
 5. Expected result: HTTP-style `statusCode: 200`, with `imageId`, `uploadUrl`, `objectKey`, `expiresIn`, `method`, and `contentType`.
 6. The returned URL is temporary. Do not publish it in GitHub, screenshots, or logs.
+
+![GenerateUploadURL Lambda function with API Gateway trigger](images/lambda-generate-upload-url.jpg)
 
 ---
 
@@ -544,6 +569,8 @@ Use an existing object key from an uploaded image, for example:
 ```
 
 Expected result: `statusCode: 200` and a response containing `imageId`, `fileName`, `originalKey`, `status`, output keys, dimensions, and `processedAt`. If the image has not been processed yet, a `404` response with `Image record not found yet` is expected.
+
+![GetImageStatus Lambda function with API Gateway trigger](images/lambda-get-image-status.jpg)
 
 ---
 
@@ -991,6 +1018,8 @@ The Step Functions state machine invokes this Lambda with an event containing `i
 
 Expected result: the Lambda returns `thumbnailKey`, `watermarkedKey`, dimensions, original key, and filename. Confirm that both output objects exist in their S3 prefixes.
 
+![ProcessImage Lambda function](images/lambda-process-image.jpg)
+
 ---
 
 ### 7.5 Lambda: `SaveImageMetadata`
@@ -1101,6 +1130,10 @@ This function expects both an `imageId` and a `processingResult`. Use output val
 ```
 
 Expected result: `status: COMPLETED` and a new/updated item in the `ImageMetadata` table. The sample keys are illustrative; use keys that exist if validating the complete pipeline.
+
+![SaveImageMetadata Lambda function](images/lambda-save-image-metadata.jpg)
+
+![Example COMPLETED item stored in the ImageMetadata table](images/dynamodb-item.jpg)
 
 ---
 
@@ -1216,6 +1249,8 @@ def lambda_handler(event, context):
 
 Expected result: the function returns `status: FAILED` and the existing DynamoDB item is updated. The code has a condition requiring the item to exist, so a test using a nonexistent ID will fail with `ConditionalCheckFailedException`. This is expected.
 
+![MarkImageFailed Lambda function](images/lambda-mark-image-failed.jpg)
+
 ---
 
 ## 8. Create the Step Functions state machine
@@ -1252,6 +1287,9 @@ Create this after all six Lambda functions exist. The state machine calls three 
 10. Copy the State machine ARN. It is needed in the `StartImageProcessing` environment variables and IAM role.
 
 **Important:** The definition references Lambda function names exactly as `ProcessImage`, `SaveImageMetadata`, and `MarkImageFailed`. If you use different function names, update the `FunctionName` values in the ASL definition before creating the state machine.
+
+![ImageProcessingWorkflow state machine](images/stepfunctions-state-machine.jpg)
+
 
 ### 8.3 Add Lambda invoke permissions to the Step Functions execution role
 
@@ -1313,6 +1351,14 @@ Also confirm that the inline policy attached to `ImageFlow-StartImageProcessing-
 
 For a failure-path test, use an image key that does not exist but first create a DynamoDB item with the same `imageId` and `status=PROCESSING`; otherwise `MarkImageFailed` will fail its `attribute_exists(imageId)` condition.
 
+**Execution results**
+
+![Step Functions execution history](images/stepfunctions-executions.jpg)
+
+![Successful execution (ProcessImage → SaveMetadata → NotifySuccess)](images/stepfunctions-success-graph.jpg)
+
+![Failed execution handled by the MarkFailed → NotifyFailure path](images/stepfunctions-failure-graph.jpg)
+
 ---
 
 ## 9. Connect SQS to StartImageProcessing
@@ -1330,6 +1376,9 @@ This is the event source mapping that makes Lambda poll SQS. You do not write a 
 
 The role must have `AWSLambdaSQSQueueExecutionRole`, attached in Section 7.3. If the queue uses a customer-managed KMS key, additional KMS permissions may be required; this guide assumes the default SQS encryption configuration.
 
+![StartImageProcessing with the SQS trigger attached](images/lambda-start-image-processing.jpg)
+
+
 ---
 
 ## 10. Create the SNS topic (optional)
@@ -1346,6 +1395,10 @@ The project resource list includes an SNS topic named `ImageProcessingNotificati
 6. Confirm the subscription from the confirmation email.
 
 To make notifications operational, add an explicit `sns:Publish` permission to the Lambda that will publish and add `sns.publish()` logic. That code is not part of the supplied implementation and is intentionally not invented in this guide.
+
+![SNS topic ImageProcessingNotifications with a confirmed email subscription](images/sns-topic.jpg)
+
+![Email notification received after an image was processed](images/sns-email-notification.jpg)
 
 ---
 
@@ -1412,6 +1465,9 @@ The HTML, CSS, and JavaScript files are included under `ImageFlow-Frontend/`. Th
 5. Create the bucket.
 6. Upload `index.html`, `style.css`, and `script.js` from `ImageFlow-Frontend/` to the bucket root.
 
+![Frontend S3 bucket with index.html, script.js and style.css](images/s3-frontend-bucket.jpg)
+
+
 ### 12.2 Create a CloudFront distribution for the frontend
 
 1. Open **CloudFront → Create distribution**.
@@ -1425,6 +1481,10 @@ The HTML, CSS, and JavaScript files are included under `ImageFlow-Frontend/`. Th
 9. Copy the CloudFront domain and add it to the S3 and API Gateway CORS allow-origin lists.
 
 If you also want CloudFront URLs for private image objects, create a **second** CloudFront distribution with the image bucket as its origin and a separate OAC, then configure the bucket policy accordingly. A separate image distribution is not needed if the frontend obtains images through another secure delivery method. Do not make the image bucket public to avoid setting up CloudFront.
+
+![CloudFront distribution for the frontend (ImageFlow-Frontend)](images/cloudfront-frontend.jpg)
+
+![CloudFront distribution for the processed images (cdn-image)](images/cloudfront-images-cdn.jpg)
 
 ### 12.3 Update frontend configuration and invalidate cache
 
@@ -1491,6 +1551,31 @@ ImageFlow/
 ├── README.md
 ├── assets/
 │   └── kimo-watermark-logo.png
+├── images/                     # README screenshots
+│   ├── frontend-home.jpg
+│   ├── frontend-upload.jpg
+│   ├── frontend-results.jpg
+│   ├── s3-source-bucket.jpg
+│   ├── s3-frontend-bucket.jpg
+│   ├── cloudfront-images-cdn.jpg
+│   ├── cloudfront-frontend.jpg
+│   ├── sqs-dlq.jpg
+│   ├── sqs-main-queue.jpg
+│   ├── sns-topic.jpg
+│   ├── sns-email-notification.jpg
+│   ├── dynamodb-table.jpg
+│   ├── dynamodb-item.jpg
+│   ├── stepfunctions-state-machine.jpg
+│   ├── stepfunctions-executions.jpg
+│   ├── stepfunctions-success-graph.jpg
+│   ├── stepfunctions-failure-graph.jpg
+│   ├── lambda-functions-list.jpg
+│   ├── lambda-start-image-processing.jpg
+│   ├── lambda-save-image-metadata.jpg
+│   ├── lambda-generate-upload-url.jpg
+│   ├── lambda-process-image.jpg
+│   ├── lambda-get-image-status.jpg
+│   └── lambda-mark-image-failed.jpg
 ├── ImageFlow-Frontend/
 │   ├── index.html
 │   ├── style.css
