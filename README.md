@@ -113,7 +113,6 @@ The `ProcessImage` Lambda reads this exact key. If you use another filename or f
 
 ![S3 source bucket with the uploads, thumbnails, watermarked and assets folders](images/s3-source-bucket.jpg)
 
-
 ### 3.1 Configure S3 CORS
 
 1. Open the bucket.
@@ -156,7 +155,7 @@ CORS controls which browser origins may make cross-origin requests; it does not 
 The Lambda functions use the environment variable `TABLE_NAME=ImageMetadata`.
 
 ![DynamoDB ImageMetadata table](images/dynamodb-table.jpg)
-
+![Example COMPLETED item stored in the ImageMetadata table](images/dynamodb-item.jpg)
 
 ---
 
@@ -175,7 +174,6 @@ Create the dead-letter queue before the main queue.
 
 ![SQS dead-letter queue: image-processing-dlq](images/sqs-dlq.jpg)
 
-
 ### 5.2 Create the main queue
 
 1. Select **Create queue** again.
@@ -188,7 +186,6 @@ Create the dead-letter queue before the main queue.
 8. Copy the main queue URL and ARN.
 
 ![SQS main queue: image-processing-queue](images/sqs-main-queue.jpg)
-
 
 ### 5.3 Allow the S3 bucket to send messages to the main queue
 
@@ -245,7 +242,6 @@ The `uploads/` prefix is essential. The processing Lambda writes new objects to 
 For every function, the AWS Console path begins at **Lambda → Functions → Create function → Author from scratch**. The specific settings and role policy are listed inside that function's own section so that you do not need to jump to a separate permissions chapter.
 
 ![The six Lambda functions of the pipeline](images/lambda-functions-list.jpg)
-
 
 ### 7.1 Lambda: `GenerateUploadURL`
 
@@ -1290,7 +1286,6 @@ Create this after all six Lambda functions exist. The state machine calls three 
 
 ![ImageProcessingWorkflow state machine](images/stepfunctions-state-machine.jpg)
 
-
 ### 8.3 Add Lambda invoke permissions to the Step Functions execution role
 
 The state machine's execution role is different from the Lambda execution roles. It needs permission to invoke the three workflow Lambdas.
@@ -1377,7 +1372,6 @@ This is the event source mapping that makes Lambda poll SQS. You do not write a 
 The role must have `AWSLambdaSQSQueueExecutionRole`, attached in Section 7.3. If the queue uses a customer-managed KMS key, additional KMS permissions may be required; this guide assumes the default SQS encryption configuration.
 
 ![StartImageProcessing with the SQS trigger attached](images/lambda-start-image-processing.jpg)
-
 
 ---
 
@@ -1466,7 +1460,6 @@ The HTML, CSS, and JavaScript files are included under `ImageFlow-Frontend/`. Th
 6. Upload `index.html`, `style.css`, and `script.js` from `ImageFlow-Frontend/` to the bucket root.
 
 ![Frontend S3 bucket with index.html, script.js and style.css](images/s3-frontend-bucket.jpg)
-
 
 ### 12.2 Create a CloudFront distribution for the frontend
 
