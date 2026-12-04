@@ -8,47 +8,7 @@ A step-by-step, beginner-friendly guide to recreate the ImageFlow project from a
 
 ## 1. Architecture overview
 
-```text
-Browser
-  | POST /upload-url
-  v
-API Gateway (HTTP API) ---> GenerateUploadURL Lambda
-  |                              |
-  |                              +--> creates a presigned S3 PUT URL
-  v
-Browser -- PUT image using presigned URL --> S3 bucket: uploads/
-                                                |
-                                                | ObjectCreated event
-                                                v
-                                      S3 Event Notification
-                                                |
-                                                v
-                                      SQS: image-processing-queue
-                                                |
-                                  Lambda event source mapping polls SQS
-                                                |
-                                                v
-                                      StartImageProcessing Lambda
-                                                |
-                                      starts Step Functions execution
-                                                |
-                                                v
-                                  ImageProcessingWorkflow (Standard)
-                                      |                    |
-                                      v                    v
-                                ProcessImage        SaveImageMetadata
-                                      |                    |
-                                      v                    v
-                               S3 outputs             DynamoDB record
-                         thumbnails/ + watermarked/
-                                      |
-                         on task failure, MarkImageFailed
-                                      |
-                                      v
-                                  DynamoDB FAILED status
-
-Browser -- GET /images?objectKey=... --> API Gateway --> GetImageStatus Lambda
-```
+![ImageFlow Architecture](images/imageflow-architecture.png)
 
 ### Project preview
 
